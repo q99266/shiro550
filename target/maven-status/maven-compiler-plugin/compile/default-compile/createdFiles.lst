@@ -1,0 +1,3 @@
+com\example\shirodemo\config\ShiroConfig.class
+com\example\shirodemo\ShiroDemoApplication.class
+com\example\shirodemo\controller\PageController.class

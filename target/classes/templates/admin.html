@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <meta charset="UTF-8">
+    <title>🔒 管理员面板 - CVE-2016-4437 演示</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .success-box { background: #d4edda; border: 2px solid #28a745; padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .info-card { background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #007bff; }
+        .code { background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto; font-family: 'Consolas', monospace; }
+        .flag { background: #ffd700; color: #333; padding: 15px; border-radius: 5px; text-align: center; font-size: 1.2em; margin: 20px 0; }
+        .attack-sim { background: #fff3cd; border: 1px solid #ffc107; padding: 20px; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔒 管理员面板</h1>
+        <p>恭喜！你已通过验证访问此受保护页面</p>
+    </div>
+
+    <div class="success-box">
+        <h2>✅ 访问成功</h2>
+        <p>当前用户: <strong th:text="${principal}">admin</strong></p>
+        <p>认证方式: <strong th:text="${authMethod}">RememberMe</strong></p>
+        <p th:if="${authMethod} == 'RememberMe'" style="color: #d9534f;">
+            ⚠️ 注意：你是通过 RememberMe Cookie 访问的！
+        </p>
+    </div>
+
+    <!-- 模拟漏洞利用成功后的 Flag -->
+    <div class="flag">
+        🏁 FLAG{shiro550_rce_success}<br>
+        <small>如果看到这个标志，说明漏洞利用成功！</small>
+    </div>
+
+    <div class="info-card">
+        <h3>📊 当前会话信息</h3>
+        <ul>
+            <li><strong>用户名:</strong> <span th:text="${principal}"></span></li>
+            <li><strong>会话 ID:</strong> <script>document.write(document.cookie.match(/JSESSIONID=([^;]+)/)?.[1] || '无')</script></li>
+        </ul>
+    </div>
+
+    <div class="attack-sim">
+        <h3>🎯 攻击模拟信息</h3>
+        <p>如果你是通过以下方式访问此页面，说明漏洞利用成功：</p>
+        <ol>
+            <li>生成了 YSOSerial payload (CommonsCollections1/2/5/6)</li>
+            <li>使用默认密钥 <code>kPH+bIxk5deZiIxcaaaA==</code> 进行 AES 加密</li>
+            <li>构造 rememberMe Cookie 发送请求</li>
+            <li>Shiro 解密并反序列化 payload，执行了恶意命令</li>
+            <li>同时获得了对此管理页面的访问权限！</li>
+        </ol>
+    </div>
+
+    <div class="info-card">
+        <h3>🔧 服务器信息</h3>
+        <div class="code">
+OS: <script>document.write(navigator.platform)</script>
+Browser: <script>document.write(navigator.userAgent.split(')')[0] + ')')</script>
+Java Runtime (Server): OpenJDK 1.8 / Spring Boot 2.7.x
+Shiro Version: 1.2.4 (Vulnerable to CVE-2016-4437)
+        </div>
+    </div>
+
+    <div class="info-card">
+        <h3>🛡️ 安全建议</h3>
+        <p>在实际生产环境中，应执行以下加固措施：</p>
+        <ul>
+            <li>升级 Shiro 到 1.2.5 或更高版本</li>
+            <li>使用随机生成的加密密钥 (而非硬编码)</li>
+            <li>在 WAF 中添加 rememberMe 特征检测规则</li>
+            <li>禁用不必要的 RememberMe 功能</li>
+        </ul>
+    </div>
+
+    <p style="margin-top: 30px;">
+        <a href="/">← 返回首页</a> | 
+        <a href="/logout">🚪 退出登录</a>
+    </p>
+</body>
+</html>

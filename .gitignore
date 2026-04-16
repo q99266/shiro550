@@ -1,0 +1,18 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Maven
+target/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Payload files
+payload*.txt
+payload*.bin
+payload*.ser
+
+# 其他日志
+*.log
